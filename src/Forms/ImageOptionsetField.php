@@ -22,10 +22,6 @@ class ImageOptionsetField extends OptionsetField
 	 
 	protected function getFieldOption($value, $title, $odd, $object = null)
     {
-        /**
-         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
-         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
-         */
         return ArrayData::create([
             'ID' => $this->getOptionID($value),
             'Class' => $this->getOptionClass($value, $odd) . ($object ? ' hasobject': '' ),
@@ -33,7 +29,7 @@ class ImageOptionsetField extends OptionsetField
             'Name' => $this->getOptionName(),
             'Value' => $value,
             'Title' => $title,
-            'isChecked' => $this->isSelectedValue($value, $this->Value()),
+            'isChecked' => $this->isSelectedValue($value, $this->getFormattedValue()),
             'isDisabled' => $this->isDisabledValue($value),
 			'Object' => $object
         ]);

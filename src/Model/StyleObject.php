@@ -38,10 +38,12 @@ class StyleObject implements JsonSerializable
     protected $location;
 
     protected $after;
+
     	// insert field after
     protected $styles;
 
     protected $options;
+
      // use this to create other form fields
     protected $prefix;
 
