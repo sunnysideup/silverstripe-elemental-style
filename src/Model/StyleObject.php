@@ -2,8 +2,8 @@
 
 namespace Jellygnite\ElementalStyle\Model;
 
+use JsonSerializable;
 use SilverStripe\Forms\FormField;
-use SilverStripe\Dev\Debug;
 
 /**
  * Class StyleObject.
@@ -25,20 +25,32 @@ use SilverStripe\Dev\Debug;
  *
  */
 
-class StyleObject implements \JsonSerializable
+class StyleObject implements JsonSerializable
 {
     protected $index;
+
     protected $title;
+
     protected $description;
+
     protected $tab;
+
     protected $location;
-    protected $after;	// insert field after
+
+    protected $after;
+    	// insert field after
     protected $styles;
-    protected $options; // use this to create other form fields
+
+    protected $options;
+     // use this to create other form fields
     protected $prefix;
+
     protected $suffix;
+
     protected $default;
+
     protected $group;
+
     protected $sort;
 
 
@@ -90,7 +102,7 @@ class StyleObject implements \JsonSerializable
 
     public function jsonSerialize(): mixed
     {
-        return array(
+        return [
              'Index' => $this->getIndex(),
              'Title' => $this->getTitle(),
              'Description' => $this->getDescription(),
@@ -98,33 +110,39 @@ class StyleObject implements \JsonSerializable
              'Location' => $this->getLocation(),
              'After' => $this->getAfter(),
              'Styles' => $this->getStyles(),
-        );
+        ];
     }
 
     public function getIndex()
     {
         return $this->index;
     }
+
     public function getTitle()
     {
         return (!empty($this->title)) ? $this->title : FormField::name_to_label($this->index);
     }
+
     public function getDescription()
     {
         return $this->description;
     }
+
     public function getTab()
     {
         return $this->tab;
     }
+
     public function getLocation()
     {
         return $this->location;
     }
+
     public function getAfter()
     {
         return $this->after;
     }
+
     // can pass in array or single value
     public function getStyles()
     {
@@ -139,6 +157,7 @@ class StyleObject implements \JsonSerializable
         }
         return $arrReturn;
     }
+
     public function getImages()
     {
         $arrReturn = [];
@@ -152,22 +171,27 @@ class StyleObject implements \JsonSerializable
         }
         return $arrReturn;
     }
+
     public function getOptions()
     {
         return $this->options;
     }
+
     public function getSort()
     {
         return $this->sort;
     }
+
     public function getPrefix()
     {
         return $this->prefix;
     }
+
     public function getSuffix()
     {
         return $this->suffix;
     }
+
     public function getType()
     {
         if($options = $this->getOptions()) {
@@ -175,10 +199,12 @@ class StyleObject implements \JsonSerializable
         }
         return null;
     }
+
     public function getDefault()
     {
         return $this->default;
     }
+
     public function getGroup()
     {
         return $this->group;
@@ -198,13 +224,14 @@ class StyleObject implements \JsonSerializable
     public function getFormattedSelected()
     {
         $selected = $this->getSelected();
-        if(is_array($selected)) {
+        if (is_array($selected)) {
             $output = '';
             foreach($selected as $item) {
                 $output .= $this->getPrefix() . $item . $this->getSuffix() . ' ';
             }
             return trim($output);
-        } elseif(!empty($selected) || $selected === '0') {
+        }
+        if (!empty($selected) || $selected === '0') {
             return $this->getPrefix() . $selected . $this->getSuffix();
         }
         return $this->getDefault();

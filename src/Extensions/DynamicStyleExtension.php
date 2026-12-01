@@ -2,36 +2,24 @@
 
 namespace Jellygnite\ElementalStyle\Extensions;
 
+use SilverStripe\Core\Extension;
 use Jellygnite\ElementalStyle\Model\StyleObject;
 use Jellygnite\SliderField\SliderField;
 use Jellygnite\ElementalStyle\Forms\ImageOptionsetField;
-use Jellygnite\ElementalStyle\Forms\CheckboxsetButtonsField;
-use SilverStripe\ORM\ArrayList;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\Forms\CheckboxSetField;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\DropdownField;
-use SilverStripe\Forms\GroupedDropdownField;
 
 use SilverStripe\Forms\HiddenField;
 use SilverStripe\Forms\ListboxField;
 use SilverStripe\Forms\OptionsetField;
-use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\Tab;
 use SilverStripe\Forms\TabSet;
 use SilverStripe\Forms\TextField;
-use SilverStripe\Forms\TextareaField;
-use SilverStripe\Forms\CompositeField;
-use DNADesign\Elemental\Controllers\ElementalAreaController;
-use DNADesign\Elemental\Forms\EditFormFactory;
-use SilverStripe\Control\Controller;
-use SilverStripe\Dev\Debug;
-use SilverStripe\Core\Injector\Injector;
-use Psr\Log\LoggerInterface;
 
-class DynamicStyleExtension extends DataExtension
+class DynamicStyleExtension extends Extension
 {
     private $is_duplicate = false;
 
@@ -215,10 +203,11 @@ class DynamicStyleExtension extends DataExtension
         $disable_chosen = $this->getOwner()->config()->get('disable_chosen');
 
 
-        $fieldNamePrefix = $this->owner->ID . '_';
+        $fieldNamePrefix = $this->getOwner()->ID . '_';
 
         $fields = FieldList::create();
         $fields->push(TabSet::create($fieldNamePrefix.'Root')->addExtraClass('jes-switcher'));
+
         $tab_field = $fields->findOrMakeTab($fieldNamePrefix.'Root.' . $default_tab_name, $default_tab_title);
 
         $arr_config_styleobjects = $this->getConfigStyleObjects();
@@ -279,7 +268,7 @@ class DynamicStyleExtension extends DataExtension
 
                     } // end if options
                     if(!empty($styleFormField)) {
-                        $styleFormField->setAttribute('data-es-id', $this->owner->ID);
+                        $styleFormField->setAttribute('data-es-id', $this->getOwner()->ID);
                         $styleFormField->setAttribute('data-extrastyle', 'true');
                         $styleFormField->setAttribute('data-es-index', $styleobject->getIndex());
                         $styleFormField->setAttribute('data-es-location', $styleobject->getLocation());
@@ -335,7 +324,7 @@ class DynamicStyleExtension extends DataExtension
     */
     protected function getEmptyString($fieldStyles)
     {
-        $emptystring =  _t(__CLASS__.'.EXTRA_STYLES', 'Please select...');
+        $emptystring =  _t(self::class.'.EXTRA_STYLES', 'Please select...');
         foreach($fieldStyles as $key=>$value) {
             if(empty($value)) {
                 $emptystring = $key;
@@ -395,7 +384,7 @@ class DynamicStyleExtension extends DataExtension
                 $original_index = $key;
                 if(is_array($orginal_style) && array_key_exists('Responsive', $orginal_style)) {
                     $responsive_styles = [];
-                    $position = array_search($key, array_keys($config_styles));
+                    $position = array_search($key, array_keys($config_styles), true);
                     unset($config_styles[$key]['Responsive']);
                     $style = $config_styles[$key];
                     //					Debug::show($original_index);
@@ -447,6 +436,7 @@ class DynamicStyleExtension extends DataExtension
 
 
     }
+
     /**
     * Get all styles from ExtraStyle datafield as array of StyleObject::class
     *
@@ -457,6 +447,7 @@ class DynamicStyleExtension extends DataExtension
         $extra_style_value = $this->getExtraStyles();
         return self::array_to_styleobjects($extra_style_value);
     }
+
     /**
      * Take an array of styles and convert them to StyleObject class
      *
@@ -467,7 +458,7 @@ class DynamicStyleExtension extends DataExtension
         $arr_styleobjects = [];
         if (is_array($arr_styles) && count($arr_styles) > 0) {
             foreach($arr_styles as $index => $style) {
-                if(is_array($style) && !empty($style)) {
+                if(is_array($style) && $style !== []) {
                     $arr_styleobjects[$index] = new StyleObject($index, $style);
                 }
             }
@@ -487,7 +478,7 @@ class DynamicStyleExtension extends DataExtension
      */
     protected static function getStyleFieldName($index)
     {
-        return str_replace('\\', '_', __CLASS__) . '_' . $index;
+        return str_replace('\\', '_', self::class) . '_' . $index;
 
     }
 
@@ -510,7 +501,7 @@ class DynamicStyleExtension extends DataExtension
                 $haystack = $this->getStyleByLocation();
             }
         }
-        return ((((strpos($haystack, $cssclass))) !== false));
+        return ((str_contains($haystack, $cssclass)));
     }
 
     /**

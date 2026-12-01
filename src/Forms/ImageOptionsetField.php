@@ -2,19 +2,17 @@
 
 namespace Jellygnite\ElementalStyle\Forms;
 
-use SilverStripe\Core\Convert;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\OptionsetField;
-use SilverStripe\ORM\ArrayList;
-use SilverStripe\View\ArrayData;
-use SilverStripe\Dev\Debug;
 
 
 class ImageOptionsetField extends OptionsetField
 {
 	protected $objects = null;
 	
-	public function __construct($name, $title = null, $source = array(), $value = null, $objects = array())
+	public function __construct($name, $title = null, $source = [], $value = null, $objects = [])
     {
         if ($source) {
             $this->objects = $objects;
@@ -24,7 +22,11 @@ class ImageOptionsetField extends OptionsetField
 	 
 	protected function getFieldOption($value, $title, $odd, $object = null)
     {
-        return new ArrayData([
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
+        return ArrayData::create([
             'ID' => $this->getOptionID($value),
             'Class' => $this->getOptionClass($value, $odd) . ($object ? ' hasobject': '' ),
             'Role' => 'option',
@@ -53,7 +55,7 @@ class ImageOptionsetField extends OptionsetField
         }
 
         $properties = array_merge($properties, [
-            'Options' => new ArrayList($options)
+            'Options' => ArrayList::create($options)
         ]);
 
         return FormField::Field($properties);
